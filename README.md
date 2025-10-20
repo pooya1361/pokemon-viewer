@@ -1,37 +1,95 @@
-# Gotta Code 'Em All!
+# 🎮 Pokémon Viewer
 
-Build a web application that uses the Pokemon API to display a list of Pokemon and their details. The application should have two pages: a list of Pokemon and a detail page for each individual Pokemon. The detail page should also display the selected Pokemon's evolutions, if any.
+**Version:** 0.0.0
 
-## API Documentation
+A modern Pokémon viewer built with Angular 20 and TailwindCSS, fetching data from the PokéAPI. Users can browse Pokémon, view detailed information, and explore evolution chains.
 
-- [Pokemon API Documentation](https://pokeapi.co/docs/v2)
-- Endpoint for Pokemon List: `https://pokeapi.co/api/v2/pokemon`
-- Endpoint for Pokemon Details: `https://pokeapi.co/api/v2/pokemon/{id or name}/`
-- Endpoint for Pokemon Species: `https://pokeapi.co/api/v2/pokemon-species/{id}`
-- Endpoint for Pokemon Evolution Chain: You retrieve this from the species endpoint evolution_chain.url
+## ✨ Features
 
-## Technical Requirements
+* 📋 Display a list of Pokémon with names and official artwork.
+* 📄 Pagination: Navigate through pages of Pokémon using "Next" and "Previous" buttons.
+* 🔍 View detailed Pokémon info:
+  * 📏 Height, weight, types, abilities
+  * 🔄 Evolution chain with images
+* 📱 Responsive UI with TailwindCSS.
+* 🧪 Unit-tested components using Jasmine/Karma.
 
-- Use any TypeScript framework (Angular, Vue, React, as long as it is TypeScript).
+## 📁 Project Structure
 
-## Acceptance Criteria
+* `src/app/components/pokemon-list`: Pokémon list page with pagination.
+* `src/app/components/pokemon-detail`: Pokémon detail page with evolution chain.
+* `src/app/services/pokemon.service.ts`: Service for fetching Pokémon data from the API.
 
-- A list of 10 Pokemon should be displayed on the list page, including their names and images.
-- Users should be able to navigate in the list using next and previous buttons to get 10 new Pokemon.
-- Clicking on a Pokemon in the list should navigate to the detail page, which should display the Pokemon's name, image, abilities (names), and evolutions (if any).
-- If the selected Pokemon has evolutions, they should be displayed as a list with their images and names. Clicking on an evolution should navigate to its detail page.
-- Users should be able to navigate between the list and detail pages using the browser's back and forward buttons.
-- Users should be able to bookmark (web browser) or share a link of their favorite Pokemon's details page. 
+## 📋 Prerequisites
 
-## Tests
+* Node.js >= 20.x
+* npm >= 10.x
+* Angular CLI 20.x
 
-- Implement tests for bullet points 1 and 2 in the acceptance criteria.
+## 🚀 Setup & Installation
 
-You don't have to spend too much time on styling if you're limited on time. Just focus on building an application that will make even Pikachu proud.
+1. Clone the repository:
 
+```bash
+git clone <your-repo-url>
+cd pokemon-viewer
+```
 
-## When Finished
-You have been invited as an outside collaborator in this repository. 
-Please send the code test to us by:
-* Create a new branch in this repository
-* Create a pull request from that branch to the main branch
+2. Install dependencies:
+
+```bash
+npm install
+```
+
+3. Start the development server:
+
+```bash
+npm start
+```
+
+Visit `http://localhost:4200` in your browser.
+
+## 🏗️ Build
+
+To build the project for production:
+
+```bash
+npm run build
+```
+
+Output will be in the `dist/` folder.
+
+## 🧪 Running Tests
+
+Unit tests are written with Jasmine and executed via Karma:
+
+```bash
+npm test
+```
+
+This will launch the test runner and execute all component/unit tests.
+
+## 💅 Code Formatting
+
+Prettier is configured for Angular projects. To format your code:
+
+```bash
+npx prettier --write .
+```
+
+## 📦 Dependencies
+
+* ⚡ Angular 20
+* 🎨 TailwindCSS 4
+* 🔄 RxJS 7
+* 🌐 Zone.js 0.15
+* 🎭 tw-animate-css, clsx, lucide-react, tailwind-merge, class-variance-authority
+
+## 🙏 Credits
+
+* Data provided by [PokéAPI](https://pokeapi.co/) 🐾
+* UI inspired by Pokémon official artwork ⚡
+
+## 📄 License
+
+This project is private, all rights reserved.

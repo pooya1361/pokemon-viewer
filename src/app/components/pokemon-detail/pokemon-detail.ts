@@ -33,6 +33,7 @@ export class PokemonDetail implements OnInit {
                 level: +level,
                 pokemons: pokemons || []
               }));
+              console.log("🚀 ~ PokemonDetail ~ ngOnInit ~ this.evolutionLevels:", this.evolutionLevels)
 
               this.evolutionLoading = false;
             },
