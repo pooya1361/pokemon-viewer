@@ -1,63 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { forkJoin, map, Observable, switchMap } from 'rxjs';
-
-interface Pokemon {
-  name: string;
-  url: string;
-  details: {
-    sprites: any
-  }
-}
-
-export interface PokemonDetails {
-  id: number;
-  name: string;
-  sprites: {
-    front_default: string;
-    front_shiny: string;
-    back_default: string;
-    back_shiny: string;
-    other: {
-      dream_world: {
-        front_default: string;
-      },
-      "official-artwork": {
-        front_default: string;
-      }
-    },
-
-  };
-  height: number;
-  weight: number;
-  types: Array<{
-    type: {
-      name: string;
-    };
-  }>;
-  abilities: [{
-    ability: {
-      name: string;
-    }
-  }],
-  species: {
-    name: string;
-    url: string;
-  }
-}
-
-interface PokemonResponse {
-  count: number;
-  next: string | null;
-  previous: string | null;
-  results: Pokemon[];
-}
-
-export interface PokemonSpecies {
-  evolution_chain: {
-    url: string
-  }
-}
+import { PokemonData, PokemonEvolutions, PokemonResponse, Species } from '../models/pokemon.types';
 
 @Injectable({
   providedIn: 'root'
@@ -67,7 +11,8 @@ export class PokemonService {
   private http = inject(HttpClient);
   private apiUrl = 'https://pokeapi.co/api/v2';
 
-  getPokemonList(limit: number = 10, offset: number = 0): Observable<PokemonDetails[]> {
+  // Retrieves a limited list of pokemons
+  getPokemonList(limit: number = 10, offset: number = 0): Observable<PokemonData[]> {
     return this.http.get<PokemonResponse>(`${this.apiUrl}/pokemon?limit=${limit}&offset=${offset}`).pipe(
       switchMap(response => {
         const detailRequests = response.results.map(pokemon => this.getPokemonDetails(pokemon.name));
@@ -76,15 +21,19 @@ export class PokemonService {
     );
   }
 
-  getPokemonDetails(name: string | number): Observable<PokemonDetails> {
-    return this.http.get<PokemonDetails>(`${this.apiUrl}/pokemon/${name}/`);
+  // Fetches detailed information for a specific Pokemon
+  getPokemonDetails(nameOrId: string | number): Observable<PokemonData> {
+    return this.http.get<PokemonData>(`${this.apiUrl}/pokemon/${nameOrId}/`);
   }
 
-  getPokemonSpeciesDetails(species: string): Observable<PokemonSpecies> {
-    return this.http.get<PokemonSpecies>(`${this.apiUrl}/pokemon-species/${species}/`);
+  // Fetches species-specific information for a Pokemon
+  getPokemonSpeciesDetails(species: string): Observable<Species> {
+    return this.http.get<Species>(`${this.apiUrl}/pokemon-species/${species}/`);
   }
 
-  getEvolutionChain(species: string): Observable<PokemonDetails[]> {
+
+  // Fetches the complete evolution chain for a Pokemon species
+  getEvolutionChain(species: string): Observable<PokemonEvolutions[]> {
     return this.getPokemonSpeciesDetails(species).pipe(
       switchMap(species => this.http.get<any>(species.evolution_chain.url)),
       map(response => {
@@ -92,25 +41,42 @@ export class PokemonService {
         const evolutions: any[] = []
         let currentStage = response.chain;
 
-        const diveDeep = (chainLink: any) => {
+        const diveDeep = (chainLink: any, level: number) => {
           evolutions.push({
+            id: this.getIdFromUrl(chainLink.species.url),
+            level,
             name: chainLink.species.name,
           });
 
           if (chainLink.evolves_to && chainLink.evolves_to.length > 0) {
-            diveDeep(chainLink.evolves_to[0]);
+            const nextLevel = ++level
+            chainLink.evolves_to.forEach((e: any) => {
+              diveDeep(e, nextLevel);
+            });
           }
         };
 
-        diveDeep(currentStage);
+        diveDeep(currentStage, 1);
 
         const evolutionDetailRequests = evolutions.map(evo =>
-          this.getPokemonDetails(evo.name)
-        );
+          this.getPokemonDetails(evo.id).pipe(
+            map(details => ({
+               id: details.id,
+               name: details.name,
+               imageURL: details.sprites.front_default,
+               level: evo.level
+            }))
+          ));
 
         return evolutionDetailRequests;
       }),
       switchMap(detailRequests => forkJoin(detailRequests))
     )
+  }
+
+  private getIdFromUrl(url: string): number {
+    const parts = url.split('/');
+    // Filter out empty strings and get the second-to-last part
+    return parseInt(parts.filter(p => p).slice(-1)[0]);
   }
 }

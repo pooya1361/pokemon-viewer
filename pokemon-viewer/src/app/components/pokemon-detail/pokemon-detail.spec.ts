@@ -2,7 +2,8 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
-import { PokemonDetails, PokemonService } from '../../services/pokemon';
+import { PokemonData, PokemonEvolutions } from '../../models/pokemon.types';
+import { PokemonService } from '../../services/pokemon';
 import { PokemonDetail } from './pokemon-detail';
 
 describe('PokemonDetail', () => {
@@ -10,7 +11,7 @@ describe('PokemonDetail', () => {
   let fixture: ComponentFixture<PokemonDetail>;
   let pokemonServiceSpy: jasmine.SpyObj<PokemonService>;
 
-  const mockPokemon: PokemonDetails = {
+  const mockPokemon: PokemonData = {
     id: 1,
     name: 'bulbasaur',
     height: 7,
@@ -30,16 +31,18 @@ describe('PokemonDetail', () => {
     species: { name: 'bulbasaur', url: '' },
   };
 
-  const mockEvolutions: PokemonDetails[] = [
+  const mockEvolutions: PokemonEvolutions[] = [
     {
-      ...mockPokemon,
       id: 2,
       name: 'ivysaur',
+      imageURL: '',
+      level: 1
     },
     {
-      ...mockPokemon,
       id: 3,
       name: 'venusaur',
+      imageURL: '',
+      level: 2
     },
   ];
 
@@ -84,7 +87,7 @@ describe('PokemonDetail', () => {
     fixture.detectChanges();
 
     expect(component.pokemon?.name).toBe('bulbasaur');
-    expect(component.pokemonEvolutions.length).toBe(2);
+    expect(component.evolutionLevels.length).toBe(2);
 
     const compiled = fixture.nativeElement as HTMLElement;
     const nameElement = compiled.querySelector('h1');

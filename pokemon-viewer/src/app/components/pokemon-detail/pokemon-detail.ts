@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { PokemonDetails, PokemonService } from '../../services/pokemon';
+import { PokemonData, PokemonEvolutions } from '../../models/pokemon.types';
+import { PokemonService } from '../../services/pokemon';
 
 @Component({
   selector: 'app-pokemon-detail',
@@ -12,31 +13,32 @@ import { PokemonDetails, PokemonService } from '../../services/pokemon';
 export class PokemonDetail implements OnInit {
   private route = inject(ActivatedRoute);
   private pokemonService = inject(PokemonService);
-  pokemon: PokemonDetails | null = null;
-  pokemonEvolutions: {
-    id: number,
-    name: string,
-    imageURL: string
-  }[] = [];
+  pokemon: PokemonData | null = null;
+  evolutionLevels: { level: number; pokemons: PokemonEvolutions[] }[] = [];
   loading = true;
+  evolutionLoading = true;
+
   ngOnInit() {
     this.route.params.subscribe(params => {
       const id = params['id'];
       this.pokemonService.getPokemonDetails(id).subscribe({
         next: (data) => {
           this.pokemon = data;
+          this.evolutionLoading = true;
           this.pokemonService.getEvolutionChain(data.species.name).subscribe({
             next: (data) => {
-              data.map(evo => this.pokemonEvolutions.push({
-                id: evo.id,
-                name: evo.name,
-                imageURL: evo.sprites.front_default
-              }))
-              this.loading = false;
+              const grouped = Object.groupBy(data, ({ level }) => level!);
+
+              this.evolutionLevels = Object.entries(grouped).map(([level, pokemons]) => ({
+                level: +level,
+                pokemons: pokemons || []
+              }));
+
+              this.evolutionLoading = false;
             },
             error: (error) => {
               console.log("🚀 ~ PokemonDetail ~ ngOnInit ~ error:", error)
-              this.loading = false;
+              this.evolutionLoading = false;
             }
           });
           this.loading = false;

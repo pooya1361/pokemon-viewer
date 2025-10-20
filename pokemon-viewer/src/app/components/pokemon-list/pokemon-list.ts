@@ -2,7 +2,8 @@ import { CommonModule, TitleCasePipe } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { PokemonDetails, PokemonService } from '../../services/pokemon';
+import { PokemonData } from '../../models/pokemon.types';
+import { PokemonService } from '../../services/pokemon';
 
 
 @Component({
@@ -14,7 +15,7 @@ import { PokemonDetails, PokemonService } from '../../services/pokemon';
 
 export class PokemonList implements OnInit {
   private pokemonService = inject(PokemonService);
-  pokemons: PokemonDetails[] = [];
+  pokemons: PokemonData[] = [];
   loading = true;
   pageSize = 10;
   currentPage = 0;

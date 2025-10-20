@@ -2,7 +2,8 @@ import { TitleCasePipe } from '@angular/common';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
-import { PokemonDetails, PokemonService } from '../../services/pokemon';
+import { PokemonData } from '../../models/pokemon.types';
+import { PokemonService } from '../../services/pokemon';
 import { PokemonList } from './pokemon-list';
 
 describe('PokemonList Component', () => {
@@ -10,7 +11,7 @@ describe('PokemonList Component', () => {
   let fixture: ComponentFixture<PokemonList>;
   let pokemonServiceSpy: jasmine.SpyObj<PokemonService>;
 
-  const mockPokemons: PokemonDetails[] = Array.from({ length: 10 }, (_, i) => ({
+  const mockPokemons: PokemonData[] = Array.from({ length: 10 }, (_, i) => ({
     id: i + 1,
     name: `pokemon-${i + 1}`,
     height: 10,
